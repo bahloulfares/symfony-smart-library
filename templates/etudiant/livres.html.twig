@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des livres - Bibliothèque{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h2>Liste des livres</h2>
+    
+    <form method="GET" action="{{ path('app_etudiant_livres') }}" class="mb-3">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>Catégorie</label>
+                    <select name="categorie" class="form-control">
+                        <option value="">Toutes catégories</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.nom }}" {% if catChoisie == cat.nom %}selected{% endif %}>
+                                {{ cat.nom }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>Auteur</label>
+                    <input type="text" name="auteur" class="form-control" value="{{ auteurChoisi }}" placeholder="Rechercher par auteur">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>Éditeur</label>
+                    <select name="editeur" class="form-control">
+                        <option value="">Tous éditeurs</option>
+                        {% for ed in editeurs|default([]) %}
+                            <option value="{{ ed.nom }}" {% if editeurChoisi == ed.nom %}selected{% endif %}>
+                                {{ ed.nom }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+            </div>
+        </div>
+    </form>
+    
+    {% if livres|length > 0 %}
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Auteur</th>
+                <th>Catégorie</th>
+                <th>Éditeur</th>
+                <th>Disponible</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for livre in livres %}
+            <tr>
+                <td><a href="{{ path('detail_livre', {'id': livre.id}) }}">{{ livre.titre }}</a></td>
+                <td>
+                    {% for auteur in livre.auteurs %}
+                        {{ auteur.prenom }} {{ auteur.nom }},
+                    {% endfor %}
+                </td>
+                <td>{{ livre.categorie.nom }}</td>
+                <td>{{ livre.editeur.nom }}</td>
+                <td>{{ livre.quantite }} exemplaires</td>
+                <td>
+                    {% if is_granted('ROLE_ETUDIANT') %}
+                        <a href="{{ path('app_etudiant_reserver', {'livreId': livre.id}) }}" class="btn btn-sm btn-outline-primary">Réserver</a>
+                    {% endif %}
+                    <a href="{{ path('detail_livre', {'id': livre.id}) }}" class="btn btn-sm btn-outline-info">Détails</a>
+                    {% if not is_granted('ROLE_ETUDIANT') and is_granted('ROLE_AGENT') %}
+                        <a href="{{ path('admin_editor_livre', {'id': livre.id}) }}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Aucun livre trouvé correspondant à votre recherche.</p>
+    {% endif %}
+</div>
+{% endblock %}

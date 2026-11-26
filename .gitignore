@@ -1,10 +1,32 @@
+# Ignore var/ directory
+var/
 
-###> symfony/framework-bundle ###
-/.env.local
-/.env.local.php
-/.env.*.local
-/config/secrets/prod/prod.decrypt.private.php
-/public/bundles/
-/var/
-/vendor/
-###< symfony/framework-bundle ###
+# Ignore vendor/
+vendor/
+
+# Ignore .env.local (local secrets)
+.env.local
+
+# Ignore IDE settings
+.idea/
+*.swp
+*.swo
+
+# Ignore debug toolbar
+web/.css/debu*
+
+# Ignore scripts directory
+scripts/
+
+# Ignore AI tool directory
+src/Ai/
+
+# Ignore composer files (déjà dans vendor/)
+composer.lock
+
+# Ignore symfony lock file
+symfony.lock
+
+# Ignore les fichiers de configuration temporaires
+config/packages/doctrine_migrations.yaml
+config/packages/property_info.yaml

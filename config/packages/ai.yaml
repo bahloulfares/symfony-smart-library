@@ -1,0 +1,23 @@
+ai:
+    # Plateforme Ollama locale
+    platform:
+        ollama:
+            host_url: '%env(OLLAMA_HOST_URL)%'
+            model: '%env(AI_MODEL)%'
+    
+    # Configuration de l'agent de relance
+    agent:
+        relance:
+            model: '%env(AI_MODEL)%'
+            tools:
+                - 'App\Ai\Tool\EmpruntsEnRetardTool'
+                - 'App\Ai\Tool\DetailsLecteurTool'
+                - 'App\Ai\Tool\DetailsLivreTool'
+    
+    # Configuration du magasin (pour les brouillons de relance)
+    store:
+        persistence:
+            directory: '%kernel.project_dir%/var/cache/%kernel.environment%/ai'
+            # Nettoyage tous les 30 jours
+            gc:
+                max_days: 30

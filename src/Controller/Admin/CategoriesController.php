@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Controller\Admin;
+
+use App\Entity\Categorie;
+use App\Repository\CategorieRepository;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
+
+class CategoriesController extends AbstractController
+{
+    #[Route('/admin/categories', name: 'app_admin_categories', requirements: ['role' => 'ROLE_AGENT'])]
+    public function index(CategorieRepository $repo): Response
+    {
+        $categories = $repo->findAll();
+
+        return $this->render('admin/categories.html.twig', [
+            'categories' => $categories,
+        ]);
+    }
+
+    #[Route('/admin/categories/new', name: 'app_admin_categories_new', requirements: ['role' => 'ROLE_AGENT'])]
+    public function new(Request $request): Response
+    {
+        $categorie = new Categorie();
+        $form = $this->createFormBuilder($categorie)
+            ->add('nom', \Symfony\Component\Form\Extension\Core\Type\TextType::class, ['label' => 'Nom'])
+            ->add('description', \Symfony\Component\Form\Extension\Core\Type\TextType::class, ['label' => 'Description', 'required' => false])
+            ->getForm();
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->em->persist($categorie);
+            $this->em->flush();
+
+            return $this->redirectToRoute('app_admin_categories');
+        }
+
+        return $this->render('admin/categories_new.html.twig', [
+            'form' => $form->createView(),
+        ]);
+    }
+
+    #[Route('/admin/categories/{id}/edit', name: 'app_admin_categories_edit', requirements: ['role' => 'ROLE_AGENT'])]
+    public function edit(Categorie $categorie, Request $request): Response
+    {
+        $form = $this->createFormBuilder($categorie)
+            ->add('nom', \Symfony\Component\Form\Extension\Core\Type\TextType::class, ['label' => 'Nom'])
+            ->add('description', \Symfony\Component\Form\Extension\Core\Type\TextType::class, ['label' => 'Description', 'required' => false])
+            ->getForm();
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->em->flush();
+
+            return $this->redirectToRoute('app_admin_categories');
+        }
+
+        return $this->render('admin/categories_edit.html.twig', [
+            'categorie' => $categorie,
+            'form' => $form->createView(),
+        ]);
+    }
+
+    #[Route('/admin/categories/{id}/delete', name: 'app_admin_categories_delete', requirements: ['role' => 'ROLE_AGENT'])]
+    public function delete(Categorie $categorie): Response
+    {
+        // Vérifier qu'aucun livre n'est lié à cette catégorie
+        $count = $this->em->getRepository(\App\Entity\Livre::class)
+            ->countBy(['categorie' => $categorie]);
+
+        if ($count > 0) {
+            $this->addFlash('error', 'Impossible de supprimer la catégorie : ' . $count . ' livre(s) sont associés.');
+        } else {
+            $this->em->remove($categorie);
+            $this->em->flush();
+            $this->addFlash('success', 'Catégorie supprimée avec succès.');
+        }
+
+        return $this->redirectToRoute('app_admin_categories');
+    }
+}

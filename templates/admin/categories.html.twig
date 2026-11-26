@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des catégories - Bibliothèque{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h2>Gestion des catégories</h2>
+    
+    <a href="{{ path('app_admin_categories_new') }}" class="btn btn-primary mb-3">Nouvelle catégorie</a>
+    
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Description</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for categorie in categories %}
+            <tr>
+                <td>{{ categorie.nom }}</td>
+                <td>{{ categorie.description }}</td>
+                <td>
+                    <a href="{{ path('app_admin_categories_edit', {'id': categorie.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    <form method="POST" action="{{ path('app_admin_categories_delete', {'id': categorie.id}) }}" style="display:inline">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

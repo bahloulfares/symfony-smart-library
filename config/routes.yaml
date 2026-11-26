@@ -1,11 +1,27 @@
-# yaml-language-server: $schema=../vendor/symfony/routing/Loader/schema/routing.schema.json
+app_login:
+    path: /login
+    defaults: { _controller: App\Controller\SecurityController::login }
 
-# This file is the entry point to configure the routes of your app.
-# Methods with the #[Route] attribute are automatically imported.
-# See also https://symfony.com/doc/current/routing.html
+app_logout:
+    path: /logout
+    defaults: { _controller: App\Controller\SecurityController::logout }
 
-# To list all registered routes, run the following command:
-#   bin/console debug:router
+app_admin_dashboard:
+    path: /admin
+    defaults: { _controller: App\Controller\Admin\DashboardController::index }
+    requirements: { role: ROLE_AGENT }
 
-controllers:
-    resource: routing.controllers
+app_admin_categories:
+    path: /admin/categories
+    defaults: { _controller: App\Controller\Admin\CategoriesController::index }
+    requirements: { role: ROLE_AGENT }
+
+app_etudiant_dashboard:
+    path: /etudiant
+    defaults: { _controller: App\Controller\Etudiant\DashboardController::index }
+    requirements: { role: ROLE_ETUDIANT }
+
+app_etudiant_livres:
+    path: /etudiant/livres
+    defaults: { _controller: App\Controller\Etudiant\LivresController::index }
+    requirements: { role: ROLE_ETUDIANT }
