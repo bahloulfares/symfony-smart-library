@@ -1,90 +1,159 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Liste des livres - Bibliothèque{% endblock %}
+{% block title %}Catalogue des Livres — Étudiants{% endblock %}
 
 {% block body %}
-<div class="container mt-4">
-    <h2>Liste des livres</h2>
-    
-    <form method="GET" action="{{ path('app_etudiant_livres') }}" class="mb-3">
-        <div class="row">
+<!-- Page Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Catalogue des Ouvrages</h2>
+        <p class="text-muted mb-0">Consultez les livres disponibles et réservez votre exemplaire en ligne (validité 24h).</p>
+    </div>
+    <div>
+        <a href="{{ path('app_etudiant_reservations') }}" class="btn btn-outline-custom">
+            <i class="bi bi-bookmark-check-fill text-primary"></i> Mes Réservations en cours
+        </a>
+    </div>
+</div>
+
+<!-- Modern Filter Card -->
+<div class="card-custom mb-4 p-4">
+    <form method="GET" action="{{ path('app_etudiant_livres') }}">
+        <div class="row g-3 align-items-end">
             <div class="col-md-3">
-                <div class="form-group">
-                    <label>Catégorie</label>
-                    <select name="categorie" class="form-control">
-                        <option value="">Toutes catégories</option>
-                        {% for cat in categories %}
-                            <option value="{{ cat.nom }}" {% if catChoisie == cat.nom %}selected{% endif %}>
-                                {{ cat.nom }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                <label class="form-label small fw-bold text-muted text-uppercase">Recherche par Auteur</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-muted">
+                        <i class="bi bi-person"></i>
+                    </span>
+                    <input type="text" name="auteur" class="form-control bg-light border-start-0" 
+                           value="{{ auteurChoisi }}" placeholder="Nom de l'auteur...">
                 </div>
             </div>
+
             <div class="col-md-3">
-                <div class="form-group">
-                    <label>Auteur</label>
-                    <input type="text" name="auteur" class="form-control" value="{{ auteurChoisi }}" placeholder="Rechercher par auteur">
-                </div>
+                <label class="form-label small fw-bold text-muted text-uppercase">Filtrer par Catégorie</label>
+                <select name="categorie" class="form-select bg-light">
+                    <option value="">Toutes les catégories</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.nom }}" {% if catChoisie == cat.nom %}selected{% endif %}>
+                            {{ cat.nom }}
+                        </option>
+                    {% endfor %}
+                </select>
             </div>
+
             <div class="col-md-3">
-                <div class="form-group">
-                    <label>Éditeur</label>
-                    <select name="editeur" class="form-control">
-                        <option value="">Tous éditeurs</option>
-                        {% for ed in editeurs|default([]) %}
-                            <option value="{{ ed.nom }}" {% if editeurChoisi == ed.nom %}selected{% endif %}>
-                                {{ ed.nom }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
+                <label class="form-label small fw-bold text-muted text-uppercase">Filtrer par Éditeur</label>
+                <select name="editeur" class="form-select bg-light">
+                    <option value="">Tous les éditeurs</option>
+                    {% for ed in editeurs %}
+                        <option value="{{ ed.nom }}" {% if editeurChoisi == ed.nom %}selected{% endif %}>
+                            {{ ed.nom }}
+                        </option>
+                    {% endfor %}
+                </select>
             </div>
-            <div class="col-md-3">
-                <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-gradient flex-fill justify-content-center">
+                    <i class="bi bi-search"></i> Filtrer
+                </button>
+                {% if catChoisie or auteurChoisi or editeurChoisi %}
+                    <a href="{{ path('app_etudiant_livres') }}" class="btn btn-outline-secondary" title="Réinitialiser les filtres">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                {% endif %}
             </div>
         </div>
     </form>
-    
-    {% if livres|length > 0 %}
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Titre</th>
-                <th>Auteur</th>
-                <th>Catégorie</th>
-                <th>Éditeur</th>
-                <th>Disponible</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
+</div>
+
+<!-- Books Grid / Table -->
+<div class="card-custom">
+    <div class="card-header-clean">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-book-half text-primary"></i>
+            <span>Résultats du catalogue</span>
+        </div>
+        <span class="badge bg-light text-dark border">{{ livres|length }} ouvrage(s) trouvé(s)</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom align-middle">
+            <thead>
+                <tr>
+                    <th>Titre de l'ouvrage</th>
+                    <th>Auteur(s)</th>
+                    <th>Catégorie</th>
+                    <th>Éditeur</th>
+                    <th>Disponibilité</th>
+                    <th class="text-end">Réservation</th>
+                </tr>
+            </thead>
+            <tbody>
             {% for livre in livres %}
-            <tr>
-                <td><a href="{{ path('detail_livre', {'id': livre.id}) }}">{{ livre.titre }}</a></td>
-                <td>
-                    {% for auteur in livre.auteurs %}
-                        {{ auteur.prenom }} {{ auteur.nom }},
-                    {% endfor %}
-                </td>
-                <td>{{ livre.categorie.nom }}</td>
-                <td>{{ livre.editeur.nom }}</td>
-                <td>{{ livre.quantite }} exemplaires</td>
-                <td>
-                    {% if is_granted('ROLE_ETUDIANT') %}
-                        <a href="{{ path('app_etudiant_reserver', {'livreId': livre.id}) }}" class="btn btn-sm btn-outline-primary">Réserver</a>
-                    {% endif %}
-                    <a href="{{ path('detail_livre', {'id': livre.id}) }}" class="btn btn-sm btn-outline-info">Détails</a>
-                    {% if not is_granted('ROLE_ETUDIANT') and is_granted('ROLE_AGENT') %}
-                        <a href="{{ path('admin_editor_livre', {'id': livre.id}) }}" class="btn btn-sm btn-outline-secondary">Modifier</a>
-                    {% endif %}
-                </td>
-            </tr>
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 p-2 bg-light text-primary fs-4 d-none d-sm-block">
+                                <i class="bi bi-journal-richtext"></i>
+                            </div>
+                            <div>
+                                <strong class="d-block text-dark fs-6">{{ livre.titre }}</strong>
+                                <small class="text-muted">ISBN : {{ livre.isbn }} • Année : {{ livre.anneePublication }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% for auteur in livre.auteurs %}
+                            <span class="badge bg-light text-dark border me-1">{{ auteur.prenom }} {{ auteur.nom }}</span>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        <span class="badge badge-soft-info">{{ livre.categorie.nom }}</span>
+                    </td>
+                    <td>
+                        <span class="text-muted small">{{ livre.editeur.nom }}</span>
+                    </td>
+                    <td>
+                        {% if livre.quantite > 0 %}
+                            <span class="badge badge-soft-success">
+                                <i class="bi bi-check-circle-fill"></i> {{ livre.quantite }} exemplaire(s)
+                            </span>
+                        {% else %}
+                            <span class="badge badge-soft-danger">
+                                <i class="bi bi-x-circle-fill"></i> Épuisé
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if is_granted('ROLE_ETUDIANT') %}
+                            {% if livre.quantite > 0 %}
+                                <form method="post" action="{{ path('app_etudiant_reserver', {'id': livre.id}) }}" style="display:inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('reserver-' ~ livre.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-primary-gradient">
+                                        <i class="bi bi-bookmark-plus-fill"></i> Réserver
+                                    </button>
+                                </form>
+                            {% else %}
+                                <button class="btn btn-sm btn-light border text-muted" disabled>Indisponible</button>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-search fs-1 d-block mb-2 text-muted"></i>
+                        Aucun livre ne correspond à vos critères de recherche.
+                    </td>
+                </tr>
             {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p>Aucun livre trouvé correspondant à votre recherche.</p>
-    {% endif %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}

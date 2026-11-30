@@ -1,176 +1,163 @@
-# Bibliothèqute MiniProjet
+# BiblioSmart — Mini-projet Symfony : gestion de bibliothèque et agent IA
 
-## Module
-Atelier Framework Web Avancé : ISET Sfax, MP DSIR, S1 2026/2027
+Module : **Atelier Framework Web Avancé**, ISET Sfax — MP DSIR, S1 2026/2027.
 
-## Stack
-- PHP 8.3+, Symfony 7.x (dernière version stable LTS)
-- Doctrine ORM, MySQL/PostgreSQL
-- Twig, Bootstrap 5
-- Symfony Security, Mailer, Scheduler
-- `symfony/ai-bundle` + Ollama (modèle local)
-- PHPUnit, PHPStan, php-cs-fixer
+Application Symfony de démonstration avec deux profils :
 
-## Installation
+- **Agent bibliothèque** (`ROLE_AGENT`) : catalogue, emprunts, retards, utilisateurs et relances IA ;
+- **Étudiant** (`ROLE_ETUDIANT`) : catalogue, recherche et réservation d’un livre pour 24 h.
+
+L’agent IA intégré est un **agent de suivi des emprunts et de relance** : il détecte les retards, propose un e-mail personnalisé, puis un agent humain valide ou rejette le brouillon avant envoi.
+
+## Stack réellement utilisée
+
+- PHP 8.3+, Symfony 7.4
+- Doctrine ORM + migrations, SQLite par défaut (MySQL possible via `.env.local`)
+- Twig, Bootstrap 5, Bootstrap Icons
+- Symfony Security, CSRF, formulaires, validateur
+- **`symfony/ai-bundle` (PHP 8.3 min) + `symfony/ai-agent` + `symfony/ai-ollama-platform`** installés ; agent IA `App\Ai\RelanceAgent` + agent **natif `symfony/ai-bundle`** (`ai.agent.relance`, outils `#[AsTool]` lecture seule, `App\Ai\SymfonyAiRelanceLlmClient`) ; **gabarit local par défaut (offline), Ollama optionnel**, repli `TemplateLlmClient`
+- Envoi des relances **hors ligne** dans `var/mail` (fichiers `.eml`, aucun SMTP requis)
+- Vérification fonctionnelle avec un script PHP autonome (aucun PHPUnit requis)
+
+## Installation locale
 
 ```bash
-# 1. Cloner le projet
-git clone <repository-url>
 cd biblio
-
-# 2. Installer les dépendances
 composer install
-
-# 3. Configurer l'environnement
-cp .env .env.local
-# Modifier les variables suivantes dans .env.local :
-# - DATABASE_URL (MySQL: mysql://root:@127.0.0.1:3306/biblio?serverVersion=8.0&charset=utf8mb4)
-# - MAILER_DSN (smtp://mailpit:1025 pour le développement)
-# - OLLAMA_HOST_URL=http://localhost:11434
-# - AI_MODEL=llama3.2
-
-# 4. Démarrer XAMPP et MySQL
-# - Démarrer XAMPP Control Panel
-# - Démarrer le service MySQL
-
-# 5. Créer la base de données
-D:\xampp\mysql\bin\mysql -u root -e "CREATE DATABASE IF NOT EXISTS biblio;"
-
-# 6. Charger les fixtures/données de démonstration
 php bin/console doctrine:migrations:migrate --no-interaction
-# Les données de démo sont insérées via le script scripts/insert_all.php
-
-# 7. Générer le hash du mot de passe pour l'agent
-# php bin/console security:hash-password secret123
-# Utiliser le hash résultant dans l'insertion des utilisateurs
-
-# 8. Lancer le serveur de développement
+php bin/console app:demo:load --no-interaction
 symfony serve -d
+# ou, sans Symfony CLI :
+php -S 127.0.0.1:8000 -t public public/index.php
 ```
 
-## Configuration
+La base SQLite est créée automatiquement dans `var/data.db` par la migration.
 
-### Variables d'environnement (.env)
-- `DATABASE_URL=mysql://root:@127.0.0.1:3306/biblio?serverVersion=8.0&charset=utf8mb4`
-- `MAILER_DSN=smtp://mailpit:1025`
-- `OLLAMA_HOST_URL=http://localhost:11434`
-- `AI_MODEL=llama3.2`
+### Configuration
 
-### Ollama
-Le modèle `llama3.2` doit être tiré depuis Ollama :
+Les valeurs par défaut sont dans `.env` :
+
+```dotenv
+DATABASE_URL="sqlite:///%kernel.project_dir%/var/data.db"
+OLLAMA_HOST_URL=http://localhost:11434
+AI_MODEL=llama3.2
+```
+
+Pour utiliser MySQL à la place, créer `.env.local` avec :
+
+```dotenv
+DATABASE_URL="mysql://root:@127.0.0.1:3306/biblio?serverVersion=8.0&charset=utf8mb4"
+```
+
+ puis exécuter `php bin/console doctrine:database:create` et la migration.
+
+## Comptes de démonstration
+
+Le chargement des données crée les comptes suivants (mot de passe : `secret123`) :
+
+| Rôle | Email |
+|---|---|
+| Agent | `agent@biblio.tn` |
+| Étudiant | `etudiant1@biblio.tn` … `etudiant5@biblio.tn` |
+
+Le jeu de démonstration contient 5 catégories, 4 éditeurs, 10 auteurs, 13 livres, des réservations, des emprunts en cours, un emprunt en retard et un brouillon de relance.
+
+## Parcours fonctionnel
+
+1. Un étudiant recherche un livre et le réserve (validation CSRF, expiration automatique après 24 h).
+2. L’agent bibliothèque valide le prêt physique : un emprunt de 14 jours est créé uniquement à partir d’une réservation active.
+3. L’agent enregistre le retour d’un livre et consulte les emprunts en retard.
+4. Depuis `/admin/relances`, l’agent lance l’analyse IA, relit/modifie le brouillon, puis le valide ou le rejette.
+5. Après validation, le bouton **Envoyer** écrit un fichier `.eml` dans `var/mail` et passe le brouillon au statut `ENVOYEE`.
+
+## Règles métier
+
+- Réservation : uniquement si un exemplaire est disponible ; pas de doublon actif pour le même couple livre/étudiant.
+- Expiration : une réservation active de plus de 24 h passe en `ANNULEE` (commande `app:reservations:expirer`).
+- Emprunt : réservation active obligatoire, non expirée ; limite de 3 emprunts simultanés par étudiant.
+- Retour : `dateRetour` renseignée et statut `RENDU`.
+- Relance IA : outils en lecture seule, anti-spam d’une relance par emprunt tous les 3 jours, validation humaine obligatoire avant envoi.
+
+## Agent IA
+
+Le flux est :
+
+```text
+Analyse des retards → EmpruntsEnRetardTool (lecture seule)
+→ LlmClientInterface (gabarit local ou Ollama)
+→ RelanceBrouillon EN_ATTENTE
+→ relecture/validation humaine
+→ RelanceMailer (fichier .eml dans var/mail)
+→ statut ENVOYEE
+```
+
+Par défaut, `App\Ai\TemplateLlmClient` est utilisé : l’application fonctionne donc **sans serveur LLM**, sans clé API et sans réseau.
+
+Pour brancher Ollama :
+
 ```bash
 ollama pull llama3.2
 ollama serve
 ```
 
-### Mailpit
-Pour le développement, Mailpit capture les e-mails à l'adresse http://127.0.0.1:1025. Aucun compte de messagerie n'est requis.
+Puis remplacer dans `config/services.yaml` :
 
-## Comptes de test
+```yaml
+App\Ai\LlmClientInterface: '@App\Ai\OllamaLlmClient'
+```
 
-### Agent (ROLE_AGENT)
-- Email: `agent@biblio.tn`
-- Mot de passe: `secret123`
-- Droits: CRUD complet sur le catalogue, gestion des emprunts, relances IA
-
-### Étudiants (ROLE_ETUDIANT)
-- `etudiant1@biblio.tn` / `secret123`
-- `etudiant2@biblio.tn` / `secret123`
-- `etudiant3@biblio.tn` / `secret123`
-- `etudiant4@biblio.tn` / `secret123`
-- `etudiant5@biblio.tn` / `secret123`
-- Droits: Consulter les livres, rechercher, réserver
-
-## Fonctionnalités implémentées
-
-### Phase 1 : Socle
-- Authentification avec rôles `ROLE_AGENT` > `ROLE_ETUDIANT` > `ROLE_USER`
-- Hiérarchie des rôles : `ROLE_AGENT` hérite de `ROLE_ETUDIANT` et `ROLE_USER`
-- Accès contrôlé : `/admin` réservé à `ROLE_AGENT`, `/etudiant` à `ROLE_ETUDIANT`
-- Layout Twig avec deux zones : `/admin/*` et `/etudiant/*`
-
-### Phase 2 : Catalogue
-- CRUD Catégories, Éditeurs, Auteurs, Livres
-- Recherche paginée et filtres (catégorie, auteur, éditeur)
-- Calcul de disponibilité : `quantité - réservations ACTIVE - emprunts non retournés`
-
-### Phase 3 : Réservation, Emprunt, Retour
-- **Réservation :** Uniquement si le livre a des exemplaires dispo et pas de réservation ACTIVE existante
-- **Emprunt :** Uniquement si réservation ACTIVE valide ; limite de 3 emprunts simultanés par étudiant
-- **Retour :** Renseigne `dateRetour`, rend le livre disponible
-- **Expiration des réservations :** Commande `app:reservations:expirer` (toutes les 10 min) expire les réservations de plus de 24h
-
-### Phase 4 : Agent IA (en cours)
-- Outils en lecture seule :
-  - `lister_emprunts_en_retard` : SQL query pour détecter les retards
-  - `details_lecteur` : Infos contact par ID
-  - `details_livre` : Infos livre par ID
-- `RelanceAgent` avec prompt système de `docs/06-agent-ia.md`
-- Entité `RelanceBrouillon` avec statut `EN_ATTENTE`, `VALIDEE`, `REJETEE`, `ENVOYEE`
-- Validation humaine avant envoi (seul un brouillon validé est envoyé via Symfony Mailer)
-- Mode dégradé : gabarit Twig si le LLM est indisponible
+Si Ollama est indisponible ou renvoie une réponse invalide, le gabarit local prend automatiquement le relais.
 
 ## Commandes utiles
 
 ```bash
-# Expirer les réservations de plus de 24h
-symfony console app:reservations:expirer
+# Charger/réinitialiser les données de démonstration
+php bin/console app:demo:load
 
-# Voir les routes disponibles
-symfony console debug:router
+# Expirer les réservations de plus de 24 h
+php bin/console app:reservations:expirer
 
-# Vérifier la sécurité
-symfony console debug:security
+# Valider le schéma Doctrine
+php bin/console doctrine:schema:validate
 
-# Lister les entities
-symfony console doctrine:schema:validate
+# Voir les routes
+php bin/console debug:router
 ```
 
-## Tests
+## Vérification
+
+Aucun PHPUnit n’est nécessaire dans cette installation hors ligne :
 
 ```bash
-php bin/phpunit
+php scripts/verify_project.php
 ```
 
-## Qualité du code
+Le script crée une base SQLite temporaire (`var/verify.db`) et vérifie les règles de réservation, d’emprunt, de retour, d’expiration, l’agent IA et l’écriture des messages dans `var/mail`.
 
-- `declare(strict_types=1);` partout
-- PSR-12
-- Enums PHP pour les statuts
-- Aucun `|raw` dans les templates Twig
-- Sécurité : CSRF sur tous les formulaires, voters pour l'accès objet
-- Pas de secrets dans Git (utiliser Symfony Secrets)
+Un test HTTP rapide peut être effectué avec le serveur intégré et la page `/admin/relances` : connexion agent → analyses des retards → validation → envoi.
 
-## Agent IA
+## Sécurité
 
-L'agent IA de suivi des emprunts et de relance fonctionne selon le flux suivant :
+- Toutes les actions de modification utilisent des jetons CSRF.
+- Les routes `/admin/*` exigent `ROLE_AGENT` et `/etudiant/*` exigent `ROLE_ETUDIANT`.
+- Les outils IA ne peuvent ni écrire en base ni envoyer de message.
+- Les données de la base sont transmises au LLM comme du texte brut (pas d’interprétation comme instructions).
+- Twig échappe automatiquement le contenu ; aucun `|raw` n’est utilisé pour les données utilisateur.
 
-1. Agent clique "Analyser les retards"
-2. `RelanceAgent` → outil `lister_emprunts_en_retard` (SQL)
-3. LLM rédige un e-mail par lecteur
-4. `RelanceBrouillon : statut EN_ATTENTE`
-5. Agent relit/modifie/valide ou rejette
-6. Validé → Symfony Mailer envoie → statut `ENVOYEE`
+## Structure simplifiée
 
-L'agent n'a **aucun outil d'écriture ni d'envoi**. Les données issues de la base sont traitées comme du texte brut (protection contre la prompt injection).
-
-Mode dégradé : si le LLM est indisponible, utiliser un gabarit Twig `relance.txt.twig` avec les mêmes variables.
-
-## Structure du projet
-
-```
+```text
 biblio/
-├── config/           # Configuration Symfony
-├── src/              # Code source
-│   ├── Command/      # Commandes console
-│   ├── Controller/   # Contrôleurs (admin, etudiant, security)
-│   ├── Entity/       # Entités Doctrine
-│   ├── Service/      # Services métier
-│   └── Ai/Tool/      # Outils IA en lecture seule
-├── templates/        # Templates Twig
-│   ├── admin/        # Templates interface agent
-│   └── etudiant/     # Templates interface étudiant
-├── migrations/       # Migrations Doctrine
-├── fixtures/         # Données de démonstration
-└── var/              # Cache, logs, proxies
+├── config/                  # configuration Symfony, sécurité, services IA
+├── migrations/              # schéma initial
+├── scripts/verify_project.php
+├── src/
+│   ├── Ai/                  # RelanceAgent, clients LLM, outils en lecture seule
+│   ├── Command/             # app:demo:load, app:reservations:expirer
+│   ├── Controller/          # Admin, Etudiant, Security
+│   ├── Entity/
+│   ├── Repository/
+│   └── Service/             # métier + RelanceMailer
+├── templates/               # interface Twig
+└── var/mail/                # relances envoyées (.eml)
 ```

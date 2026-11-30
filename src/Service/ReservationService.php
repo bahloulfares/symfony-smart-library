@@ -3,7 +3,7 @@
 namespace App\Service;
 
 use App\Entity\Livre;
-use App\Entity\Utilisateur;
+use App\Entity\User;
 use App\Entity\Reservation;
 use Doctrine\ORM\EntityManagerInterface;
 use DateTimeImmutable;
@@ -16,7 +16,7 @@ class ReservationService
      * Réserver un livre pour un étudiant.
      * Réservation possible uniquement si le livre a des exemplaires dispo ET qu'il n'y a pas déjà de réservation ACTIVE.
      */
-    public function reserver(Livre $livre, Utilisateur $etudiant): Reservation
+    public function reserver(Livre $livre, User $etudiant): Reservation
     {
         // Vérifier qu'il n'y a pas déjà une réservation ACTIVE pour ce couple (étudiant, livre)
         $existing = $this->em->getRepository(Reservation::class)
@@ -52,9 +52,6 @@ class ReservationService
     public function annuler(Reservation $reservation): void
     {
         $reservation->setStatut('ANNULEE');
-        // Rendre le stock
-        $livre = $reservation->getLivre();
-        $livre->setQuantite($livre->getQuantite() + 1);
         $this->em->flush();
     }
 
@@ -109,7 +106,7 @@ class ReservationService
             ->createQueryBuilder('r')
             ->where('r.statut = :actif')
             ->andWhere('r.expireLe < :now')
-            ->setParameter('actif', 'ACTIF')
+            ->setParameter('actif', 'ACTIVE')
             ->setParameter('now', $now)
             ->getQuery()
             ->getResult();

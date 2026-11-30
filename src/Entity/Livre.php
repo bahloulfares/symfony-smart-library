@@ -1,69 +1,56 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\LivreRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * @ORM\Entity(repositoryClass=LivreRepository::class)
- * @ORM\Table(name="livre")
- */
+#[ORM\Entity(repositoryClass: LivreRepository::class)]
+#[ORM\Table(name: 'livre')]
 class Livre
 {
-    /**
-     * @ORM\Id
-     * @ORM\GeneratedValue
-     * @ORM\Column
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
     private ?int $id = null;
 
-    /**
-     * @ORM\Column(length=200)
-     */
+    #[ORM\Column(length: 200)]
     private ?string $titre = null;
 
-    /**
-     * @ORM\Column(length=13, unique=true)
-     */
+    #[ORM\Column(length: 13, unique: true)]
     private ?string $isbn = null;
 
-    /**
-     * @ORM\Column
-     */
+    #[ORM\Column]
     private ?int $anneePublication = null;
 
-    /**
-     * @ORM\Column(type="text", nullable=true)
-     */
+    #[ORM\Column(type: 'text', nullable: true)]
     private ?string $resume = null;
 
-    /**
-     * @ORM\Column
-     */
+    #[ORM\Column]
     private ?int $quantite = null; // nombre d'exemplaires
 
-    /**
-     * @ORM\ManyToOne(inversedBy="livres")
-     * @ORM\JoinColumn(nullable=false)
-     */
+    #[ORM\ManyToOne(targetEntity: Categorie::class, inversedBy: 'livres')]
+    #[ORM\JoinColumn(nullable: false)]
     private ?Categorie $categorie = null;
 
-    /**
-     * @ORM\ManyToOne(inversedBy="livres")
-     * @ORM\JoinColumn(nullable=false)
-     */
+    #[ORM\ManyToOne(targetEntity: Editeur::class, inversedBy: 'livres')]
+    #[ORM\JoinColumn(nullable: false)]
     private ?Editeur $editeur = null;
 
     /**
-     * @ORM\ManyToMany(inversedBy="livres")
-     * @ORM\JoinTable(name="livre_auteur")
+     * @var Collection<int, Auteur>
      */
-    private ?Collection $auteurs;
+    #[ORM\ManyToMany(targetEntity: Auteur::class, inversedBy: 'livres')]
+    #[ORM\JoinTable(name: 'livre_auteur')]
+    private Collection $auteurs;
 
     public function __construct()
     {
-        $this->auteurs = new \Doctrine\Common\Collections\ArrayCollection();
+        $this->auteurs = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -155,7 +142,9 @@ class Livre
         return $this;
     }
 
-    /** @return Auteur[] */
+    /**
+     * @return Collection<int, Auteur>
+     */
     public function getAuteurs(): Collection
     {
         return $this->auteurs;
@@ -184,13 +173,11 @@ class Livre
 
     public function getDisponible(): int
     {
-        // disponibilité = quantité - réservations ACTIVE - emprunts non retournés
-        // Calcul via repository requête SQL
-        return $this->quantite;
+        return $this->quantite ?? 0;
     }
 
     public function __toString(): string
     {
-        return $this->titre;
+        return $this->titre ?? '';
     }
 }

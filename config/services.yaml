@@ -19,5 +19,26 @@ services:
     App\:
         resource: '../src/'
 
-    # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
+    # Agent IA : gabarit local par défaut (aucun LLM ni clé API requis).
+    # Pour utiliser Ollama, remplacer l'alias ci-dessous par '@App\Ai\OllamaLlmClient'
+    # après avoir démarré Ollama et téléchargé le modèle (AI_MODEL).
+    App\Ai\TemplateLlmClient: ~
+
+    App\Ai\OllamaLlmClient:
+        arguments:
+            $endpoint: '%env(OLLAMA_HOST_URL)%/api/chat'
+            $model: '%env(AI_MODEL)%'
+
+    App\Ai\LlmClientInterface: '@App\Ai\TemplateLlmClient'
+
+    # Client optionnel adossé à un agent NATIF symfony/ai-bundle (symfony/ai-agent).
+    # Outils en lecture seule (#[AsTool]) ; repli automatique sur TemplateLlmClient.
+    # Pour l'activer : App\Ai\LlmClientInterface: '@App\Ai\SymfonyAiRelanceLlmClient'
+    App\Ai\SymfonyAiRelanceLlmClient:
+        arguments:
+            $agent: '@ai.agent.relance'
+
+    # Envoi hors ligne des relances validées (fichiers .eml dans var/mail).
+    App\Service\RelanceMailer:
+        arguments:
+            $projectDir: '%kernel.project_dir%'

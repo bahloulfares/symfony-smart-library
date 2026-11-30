@@ -1,31 +1,47 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 class SecurityController extends AbstractController
 {
     #[Route('/login', name: 'app_login')]
-    public function login(): Response
+    public function login(AuthenticationUtils $authenticationUtils): Response
     {
-        // Si l'utilisateur est déjà connecté, on l'emmène au tableau de bord
         if ($this->getUser()) {
-            return $this->redirectToRoute('app_admin_dashboard');
+            if ($this->isGranted('ROLE_AGENT')) {
+                return $this->redirectToRoute('app_admin_dashboard');
+            }
+            return $this->redirectToRoute('app_etudiant_dashboard');
         }
 
-        return new Response(
-            '<html><body><h1>Connexion</h1>' .
-            '<p>Bienvenue sur la bibliothèque.</p>' .
-            '</body></html>'
-        );
+        return $this->render('security/login.html.twig', [
+            'last_username' => $authenticationUtils->getLastUsername(),
+            'error'         => $authenticationUtils->getLastAuthenticationError(),
+        ]);
     }
 
     #[Route('/logout', name: 'app_logout')]
     public function logout(): void
     {
-        // Cette méthode est appelée par le système de déconnexion de Symfony
+        // Symfony intercepte cette route automatiquement
+    }
+
+    #[Route('/', name: 'app_home')]
+    public function home(): Response
+    {
+        if ($this->getUser()) {
+            if ($this->isGranted('ROLE_AGENT')) {
+                return $this->redirectToRoute('app_admin_dashboard');
+            }
+            return $this->redirectToRoute('app_etudiant_dashboard');
+        }
+        return $this->redirectToRoute('app_login');
     }
 }

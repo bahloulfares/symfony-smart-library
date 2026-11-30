@@ -1,46 +1,45 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\EditeurRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * @ORM\Entity(repositoryClass=EditeurRepository::class)
- */
+#[ORM\Entity(repositoryClass: EditeurRepository::class)]
+#[ORM\Table(name: 'editeur')]
 class Editeur
 {
-    /**
-     * @ORM\Id
-     * @ORM\GeneratedValue
-     * @ORM\Column
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
     private ?int $id = null;
 
-    /**
-     * @ORM\Column(length=100)
-     */
+    #[ORM\Column(length: 100)]
     private ?string $nom = null;
 
-    /**
-     * @ORM\Column(length=255, nullable=true)
-     */
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $adresse = null;
 
-    /**
-     * @ORM\Column(length=255, nullable=true)
-     */
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $ville = null;
 
-    /**
-     * @ORM\Column(length=20, nullable=true)
-     */
+    #[ORM\Column(length: 20, nullable: true)]
     private ?string $codePostale = null;
 
-    /**
-     * @ORM\Column(length=30, nullable=true)
-     */
+    #[ORM\Column(length: 30, nullable: true)]
     private ?string $pays = null;
+
+    #[ORM\OneToMany(mappedBy: 'editeur', targetEntity: Livre::class)]
+    private Collection $livres;
+
+    public function __construct()
+    {
+        $this->livres = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -64,7 +63,7 @@ class Editeur
         return $this->adresse;
     }
 
-    public function setAdresse(string $adresse): static
+    public function setAdresse(?string $adresse): static
     {
         $this->adresse = $adresse;
 
@@ -76,7 +75,7 @@ class Editeur
         return $this->ville;
     }
 
-    public function setVille(string $ville): static
+    public function setVille(?string $ville): static
     {
         $this->ville = $ville;
 
@@ -88,7 +87,7 @@ class Editeur
         return $this->codePostale;
     }
 
-    public function setCodePostale(string $codePostale): static
+    public function setCodePostale(?string $codePostale): static
     {
         $this->codePostale = $codePostale;
 
@@ -100,11 +99,19 @@ class Editeur
         return $this->pays;
     }
 
-    public function setPays(string $pays): static
+    public function setPays(?string $pays): static
     {
         $this->pays = $pays;
 
         return $this;
+    }
+
+    /**
+     * @return Collection<int, Livre>
+     */
+    public function getLivres(): Collection
+    {
+        return $this->livres;
     }
 
     public function __toString(): string

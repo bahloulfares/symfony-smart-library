@@ -16,17 +16,17 @@ class Reservation
     #[ORM\Column(length: 20)]
     private ?string $statut = null;
 
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $creLe = null;
+    #[ORM\Column(name: 'cree_le', type: 'datetime_immutable')]
+    private ?\DateTimeImmutable $creLe = null;
 
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $expireLe = null;
+    #[ORM\Column(type: 'datetime_immutable')]
+    private ?\DateTimeImmutable $expireLe = null;
 
-    #[ORM\ManyToOne(inversedBy: 'reservations')]
+    #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?Livre $livre = null;
 
-    #[ORM\ManyToOne(inversedBy: 'reservations')]
+    #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $etudiant = null;
 
@@ -52,7 +52,19 @@ class Reservation
         return $this->creLe;
     }
 
+    public function getCreeLe(): ?\DateTimeInterface
+    {
+        return $this->creLe;
+    }
+
     public function setCreLe(\DateTimeInterface $creLe): static
+    {
+        $this->creLe = $creLe;
+
+        return $this;
+    }
+
+    public function setCreeLe(\DateTimeInterface $creLe): static
     {
         $this->creLe = $creLe;
 
@@ -83,12 +95,12 @@ class Reservation
         return $this;
     }
 
-    public function getEtudiant(): ?Utilisateur
+    public function getEtudiant(): ?User
     {
         return $this->etudiant;
     }
 
-    public function setEtudiant(?Utilisateur $etudiant): static
+    public function setEtudiant(?User $etudiant): static
     {
         $this->etudiant = $etudiant;
 

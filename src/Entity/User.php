@@ -96,6 +96,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function getNom(): ?string
+    {
+        return explode('@', $this->email ?? '')[0] ?? null;
+    }
+
+    public function getPrenom(): ?string
+    {
+        return '';
+    }
+
+    public function getNomComplet(): string
+    {
+        return $this->getNom() ?? (string)$this->email;
+    }
+
     /**
      * Ensure the session doesn't contain actual password hashes by CRC32C-hashing them, as supported since Symfony 7.3.
      */

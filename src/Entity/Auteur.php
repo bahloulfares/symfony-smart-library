@@ -1,36 +1,39 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\AuteurRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * @ORM\Entity(repositoryClass=AuteurRepository::class)
- */
+#[ORM\Entity(repositoryClass: AuteurRepository::class)]
+#[ORM\Table(name: 'auteur')]
 class Auteur
 {
-    /**
-     * @ORM\Id
-     * @ORM\GeneratedValue
-     * @ORM\Column
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
     private ?int $id = null;
 
-    /**
-     * @ORM\Column(length=100)
-     */
+    #[ORM\Column(length: 100)]
     private ?string $nom = null;
 
-    /**
-     * @ORM\Column(length=100)
-     */
+    #[ORM\Column(length: 100)]
     private ?string $prenom = null;
 
-    /**
-     * @ORM\Column(type="string", length=255, nullable=true)
-     */
+    #[ORM\Column(type: 'text', nullable: true)]
     private ?string $biographie = null;
+
+    #[ORM\ManyToMany(targetEntity: Livre::class, mappedBy: 'auteurs')]
+    private Collection $livres;
+
+    public function __construct()
+    {
+        $this->livres = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -66,15 +69,28 @@ class Auteur
         return $this->biographie;
     }
 
-    public function setBiographie(string $biographie): static
+    public function setBiographie(?string $biographie): static
     {
         $this->biographie = $biographie;
 
         return $this;
     }
 
+    /**
+     * @return Collection<int, Livre>
+     */
+    public function getLivres(): Collection
+    {
+        return $this->livres;
+    }
+
+    public function getNomComplet(): string
+    {
+        return trim(($this->prenom ?? '') . ' ' . ($this->nom ?? ''));
+    }
+
     public function __toString(): string
     {
-        return $this->prenom . ' ' . $this->nom;
+        return $this->getNomComplet();
     }
 }

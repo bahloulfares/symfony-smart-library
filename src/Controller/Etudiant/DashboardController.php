@@ -1,23 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Etudiant;
 
+use App\Entity\Reservation;
+use App\Entity\Emprunt;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
+#[Route('/etudiant')]
 class DashboardController extends AbstractController
 {
-    #[Route('/etudiant', name: 'app_etudiant_dashboard', requirements: ['role' => 'ROLE_ETUDIANT'])]
-    public function index(): Response
+    #[Route('', name: 'app_etudiant_dashboard')]
+    public function index(EntityManagerInterface $em): Response
     {
-        return new Response(
-            '<h1>Espace étudiant</h1>' .
-            '<p>Bienvenue étudiant.</p>' .
-            '<ul>' .
-            '<li><a href="/etudiant/livres">Liste des livres</a></li>' .
-            '<li><a href="/etudiant/rechercher">Rechercher un livre</a></li>' .
-            '</ul>'
-        );
+        $user = $this->getUser();
+
+        $reservations = $em->getRepository(Reservation::class)
+            ->findBy(['etudiant' => $user, 'statut' => 'ACTIVE']);
+
+        $emprunts = $em->getRepository(Emprunt::class)
+            ->findBy(['etudiant' => $user, 'dateRetour' => null]);
+
+        return $this->render('etudiant/dashboard.html.twig', [
+            'reservations_actives' => $reservations,
+            'emprunts_en_cours'    => $emprunts,
+        ]);
     }
 }

@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Réservations — Étudiant{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Historique de mes Réservations</h2>
+        <p class="text-muted mb-0">Suivez l'état de vos réservations passées et en cours.</p>
+    </div>
+    <div>
+        <a href="{{ path('app_etudiant_livres') }}" class="btn btn-primary-gradient">
+            <i class="bi bi-search"></i> Réserver un autre livre
+        </a>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-header-clean">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-clock-history text-primary"></i>
+            <span>Toutes mes réservations</span>
+        </div>
+        <span class="badge bg-light text-dark border">{{ reservations|length }} au total</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom align-middle">
+            <thead>
+                <tr>
+                    <th>Livre</th>
+                    <th>Date de réservation</th>
+                    <th>Date d'expiration (24h)</th>
+                    <th>Statut</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in reservations %}
+                <tr>
+                    <td>
+                        <strong class="text-dark">{{ r.livre ? r.livre.titre : '—' }}</strong>
+                    </td>
+                    <td>{{ r.creLe|date('d/m/Y à H:i') }}</td>
+                    <td>
+                        <span class="badge badge-soft-warning">
+                            <i class="bi bi-hourglass-split"></i> {{ r.expireLe|date('d/m/Y à H:i') }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if r.statut == 'ACTIVE' %}
+                            <span class="badge badge-soft-success">
+                                <i class="bi bi-check-circle-fill"></i> Active (Prête au guichet)
+                            </span>
+                        {% elseif r.statut == 'HONOREE' %}
+                            <span class="badge badge-soft-primary">
+                                <i class="bi bi-journal-check"></i> Honorée (Emprunté)
+                            </span>
+                        {% else %}
+                            <span class="badge bg-light text-muted border">{{ r.statut }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if r.statut == 'ACTIVE' %}
+                            <form method="post" action="{{ path('app_etudiant_reservation_annuler', {id: r.id}) }}" style="display:inline" onsubmit="return confirm('Annuler cette réservation ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('annuler-'~r.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-x-circle"></i> Annuler
+                                </button>
+                            </form>
+                        {% else %}
+                            <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox fs-1 d-block mb-2 text-muted"></i>
+                        Vous n'avez effectué aucune réservation.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

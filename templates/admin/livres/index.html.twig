@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion du Catalogue — Livres{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Catalogue des Ouvrages</h2>
+        <p class="text-muted mb-0">Gestion centralisée des fiches de livres et des stocks disponibles.</p>
+    </div>
+    <div>
+        <a href="{{ path('app_admin_livres_new') }}" class="btn btn-primary-gradient">
+            <i class="bi bi-plus-lg"></i> Ajouter un livre
+        </a>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-header-clean">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-journal-bookmark text-primary"></i>
+            <span>Liste des ouvrages enregistrés</span>
+        </div>
+        <span class="badge bg-light text-dark border">{{ livres|length }} livre(s)</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom align-middle">
+            <thead>
+                <tr>
+                    <th>Titre & Détails</th>
+                    <th>ISBN</th>
+                    <th>Auteurs</th>
+                    <th>Catégorie</th>
+                    <th>Éditeur</th>
+                    <th>Exemplaires</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for livre in livres %}
+                <tr>
+                    <td>
+                        <strong class="d-block text-dark">{{ livre.titre }}</strong>
+                        <small class="text-muted">Année : {{ livre.anneePublication }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border font-monospace">{{ livre.isbn }}</span>
+                    </td>
+                    <td>
+                        {% for a in livre.auteurs %}
+                            <span class="badge bg-light text-muted border me-1">{{ a }}</span>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        <span class="badge badge-soft-info">{{ livre.categorie.nom }}</span>
+                    </td>
+                    <td>
+                        <span class="text-muted small">{{ livre.editeur.nom }}</span>
+                    </td>
+                    <td>
+                        {% if livre.quantite > 0 %}
+                            <span class="badge badge-soft-success fw-bold">{{ livre.quantite }} dispo</span>
+                        {% else %}
+                            <span class="badge badge-soft-danger fw-bold">0 dispo</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a href="{{ path('app_admin_livres_edit', {id: livre.id}) }}" class="btn btn-sm btn-outline-primary" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" action="{{ path('app_admin_livres_delete', {id: livre.id}) }}" style="display:inline" onsubmit="return confirm('Confirmer la suppression de ce livre ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete-livre-'~livre.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">Aucun livre au catalogue.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

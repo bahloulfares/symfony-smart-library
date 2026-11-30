@@ -1,45 +1,41 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Etudiant;
 
-use App\Entity\Livre;
 use App\Repository\LivreRepository;
+use App\Repository\CategorieRepository;
+use App\Repository\EditeurRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
+#[Route('/etudiant')]
 class LivresController extends AbstractController
 {
-    #[Route('/etudiant/livres', name: 'app_etudiant_livres', requirements: ['role' => 'ROLE_ETUDIANT'])]
-    public function index(LivreRepository $repo, Request $request): Response
-    {
+    #[Route('/livres', name: 'app_etudiant_livres')]
+    public function index(
+        LivreRepository $livreRepo,
+        CategorieRepository $categorieRepo,
+        EditeurRepository $editeurRepo,
+        Request $request
+    ): Response {
         $categorie = $request->query->get('categorie');
-        $auteur = $request->query->get('auteur');
-        $editeur = $request->query->get('editeur');
+        $auteur    = $request->query->get('auteur');
+        $editeur   = $request->query->get('editeur');
 
-        $query = $repo->createQueryBuilder('l');
-
-        if ($categorie) {
-            $query->andWhere('l.categorie = :cat')
-                ->setParameter('cat', $categorie);
-        }
-        if ($auteur) {
-            $query->andWhere('l IN SELECT la.auteur FROM App\Entity\LivreAuteur la WHERE la.auteur.nom LIKE :nom OR la.auteur.prenom LIKE :prenom')
-                ->setParameter('nom', '%' . $auteur . '%')
-                ->setParameter('prenom', '%' . $auteur . '%');
-        }
-        if ($editeur) {
-            $query->andWhere('l.editeur = :ed')
-                ->setParameter('ed', $editeur);
-        }
-
-        $livres = $query->getQuery()->getResult();
+        $livres    = $livreRepo->findBySearch($categorie, $auteur, $editeur);
+        $categories = $categorieRepo->findAll();
+        $editeurs   = $editeurRepo->findAll();
 
         return $this->render('etudiant/livres.html.twig', [
-            'livres' => $livres,
-            'categorieChoisie' => $categorie,
-            'auteurChoisi' => $auteur,
+            'livres'        => $livres,
+            'categories'    => $categories,
+            'editeurs'      => $editeurs,
+            'catChoisie'    => $categorie,
+            'auteurChoisi'  => $auteur,
             'editeurChoisi' => $editeur,
         ]);
     }

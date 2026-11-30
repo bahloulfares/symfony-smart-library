@@ -3,7 +3,7 @@
 namespace App\Service;
 
 use App\Entity\Livre;
-use App\Entity\Utilisateur;
+use App\Entity\User;
 use App\Entity\Reservation;
 use App\Entity\Emprunt;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,7 +20,7 @@ class EmpruntService
      * 2. L'étudiant ne doit pas avoir dépassé la limite de 3 emprunts simultanés
      * 3. La réservation devient HONOREE
      */
-    public function emporter(Livre $livre, Utilisateur $etudiant, Reservation $reservation): Emprunt
+    public function emporter(Livre $livre, User $etudiant, Reservation $reservation): Emprunt
     {
         // 1. Vérifier que la réservation est ACTIVE et non expirée
         if ($reservation->getStatut() !== 'ACTIVE'
@@ -29,13 +29,16 @@ class EmpruntService
         }
 
         // 2. Vérifier la limite d'emprunts (max 3 simultanés par étudiant)
-        $nbEmpruntsActuels = $this->em->getRepository(Emprunt::class)
-            ->createQueryBuilder('e')
-            ->where('e.etudiant = :etudiant')
-            ->andWhere('e.dateRetour IS NULL')
-            ->setParameter('etudiant', $etudiant->getId())
-            ->getQuery()
-            ->getSingleScalarResult();
+        // 1b. La réservation doit appartenir à cet étudiant et à ce livre
+        if ($reservation->getEtudiant()?->getId() !== $etudiant->getId()) {
+            throw new \DomainException('La réservation n\'appartient pas à cet étudiant.');
+        }
+        if ($reservation->getLivre()?->getId() !== $livre->getId()) {
+            throw new \DomainException('La réservation ne correspond pas à ce livre.');
+        }
+
+        // 2. Vérifier la limite d'emprunts (max 3 simultanés par étudiant)
+        $nbEmpruntsActuels = $this->em->getRepository(Emprunt::class)->countActifsByEtudiant($etudiant->getId());
 
         if ($nbEmpruntsActuels >= 3) {
             throw new \DomainException('Vous avez atteint la limite maximale de 3 emprunts simultanés.');
@@ -52,7 +55,7 @@ class EmpruntService
         $dureeEmprunt = new \DateInterval('P14D');
         $dateRetourPrevue = (new DateTimeImmutable())->add($dureeEmprunt);
         $emprunt->setDateRetourPrevue($dateRetourPrevue); // 14 jours
-        $emprunt->setStatut('HONOREE');
+        $emprunt->setStatut('EN_COURS');
 
         $this->em->persist($emprunt);
         $this->em->flush();
@@ -63,20 +66,19 @@ class EmpruntService
     /**
      * Enregistrer le retour d'un livre.
      */
-    public function retourner(Livre $livre, Utilisateur $etudiant, Emprunt $emprunt): void
+    public function retourner(Livre $livre, User $etudiant, Emprunt $emprunt): void
     {
+        // Renseigner la date de retour
+        // Déjà rendu : ne rien refaire
+        if ($emprunt->getStatut() === 'RENDU' || $emprunt->getDateRetour() !== null) {
+            return;
+        }
+
         // Renseigner la date de retour
         $emprunt->setDateRetour(new DateTimeImmutable());
 
         // Mettre à jour le statut de l'emprunt
         $emprunt->setStatut('RENDU');
-
-        // Incrémenter le stock du livre
-        $livre = $emprunt->getLivre();
-        $livre->setQuantite($livre->getQuantite() + 1);
-
-        // Supprimer la relation emprunteur/livre (optionnel selon le modèle)
-        // La réservation était déjà passée en HONOREE, on peut la supprimer ou la garder
 
         $this->em->flush();
     }
@@ -84,32 +86,24 @@ class EmpruntService
     /**
      * Vérifier si un étudiant peut emprunter un livre (vérification préalable).
      */
-    public function peutEmprunter(Utilisateur $etudiant, Livre $livre, ?Reservation $reservation = null): array
+    public function peutEmprunter(User $etudiant, Livre $livre, ?Reservation $reservation = null): array
     {
-        $resultats = [];
-
         // Vérifier la limite d'emprunts
-        $nbEmprunts = $this->em->getRepository(Emprunt::class)
-            ->createQueryBuilder('e')
-            ->where('e.etudiant = :etudiant')
-            ->andWhere('e.dateRetour IS NULL')
-            ->setParameter('etudiant', $etudiant->getId())
-            ->getQuery()
-            ->getSingleScalarResult();
+        $nbEmprunts = $this->em->getRepository(Emprunt::class)->countActifsByEtudiant($etudiant->getId());
+        $depasseLaLimite = $nbEmprunts >= 3;
 
-        $resultats['emprunts_restants'] = 3 - $nbEmprunts;
-        $resultats['depot_de_limite'] = $nbEmprunts >= 3;
+        // Vérifier la réservation : active, non expirée, appartenant à cet étudiant et à ce livre
+        $reservationInvalide = !$reservation
+            || $reservation->getStatut() !== 'ACTIVE'
+            || $reservation->getExpireLe() < new DateTimeImmutable()
+            || $reservation->getEtudiant()?->getId() !== $etudiant->getId()
+            || $reservation->getLivre()?->getId() !== $livre->getId();
 
-        // Vérifier la réservation
-        if (!$reservation || $reservation->getStatut() !== 'ACTIVE'
-            || $reservation->getExpireLe() < new DateTimeImmutable()) {
-            $resultats['reservation_invalide'] = true;
-            $resultats['peuvent_reserver'] = false;
-        } else {
-            $resultats['reservation_invalide'] = false;
-            $resultats['peuvent_reserver'] = true;
-        }
-
-        return $resultats;
+        return [
+            'emprunts_restants'   => max(0, 3 - $nbEmprunts),
+            'depasse_la_limite'   => $depasseLaLimite,
+            'reservation_invalide' => $reservationInvalide,
+            'peut_emprunter'      => !$depasseLaLimite && !$reservationInvalide,
+        ];
     }
 }

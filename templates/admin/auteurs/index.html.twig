@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Auteurs — Médiathèque{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Auteurs du Catalogue</h2>
+        <p class="text-muted mb-0">Répertoire des auteurs et de leurs biographies.</p>
+    </div>
+    <div>
+        <a href="{{ path('app_admin_auteurs_new') }}" class="btn btn-primary-gradient">
+            <i class="bi bi-plus-lg"></i> Nouvel Auteur
+        </a>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-header-clean">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-pen-fill text-primary"></i>
+            <span>Liste des auteurs</span>
+        </div>
+        <span class="badge bg-light text-dark border">{{ auteurs|length }} auteur(s)</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom align-middle">
+            <thead>
+                <tr>
+                    <th>Identité de l'auteur</th>
+                    <th>Biographie succincte</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for a in auteurs %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-circle p-2 bg-light text-primary">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            <strong class="text-dark">{{ a.prenom }} {{ a.nom }}</strong>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="text-muted small">{{ a.biographie|default('—') }}</span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a href="{{ path('app_admin_auteurs_edit', {id: a.id}) }}" class="btn btn-sm btn-outline-primary" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" action="{{ path('app_admin_auteurs_delete', {id: a.id}) }}" style="display:inline" onsubmit="return confirm('Confirmer la suppression ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete-auteur-' ~ a.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3" class="text-center py-4 text-muted">Aucun auteur enregistré.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

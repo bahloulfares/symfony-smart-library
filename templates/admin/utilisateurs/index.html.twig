@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Utilisateurs & Rôles — Admin{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Comptes Utilisateurs</h2>
+        <p class="text-muted mb-0">Répertoire des utilisateurs enregistrés et attribution des privilèges d'accès.</p>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-header-clean">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-people-fill text-primary"></i>
+            <span>Comptes enregistrés</span>
+        </div>
+        <span class="badge bg-light text-dark border">{{ utilisateurs|length }} utilisateur(s)</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Identifiant / Adresse Email</th>
+                    <th>Rôles & Privilèges</th>
+                    <th class="text-end">Statut Compte</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for u in utilisateurs %}
+                <tr>
+                    <td class="text-muted small">#{{ u.id }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle p-2 bg-light text-primary fs-5">
+                                <i class="bi bi-person-circle"></i>
+                            </div>
+                            <div>
+                                <strong class="d-block text-dark">{{ u.email }}</strong>
+                                <small class="text-muted">Utilisateur vérifié</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% for role in u.roles %}
+                            {% if role == 'ROLE_AGENT' %}
+                                <span class="badge badge-soft-warning">
+                                    <i class="bi bi-shield-lock-fill"></i> Agent Bibliothécaire
+                                </span>
+                            {% elseif role == 'ROLE_ETUDIANT' %}
+                                <span class="badge badge-soft-primary">
+                                    <i class="bi bi-mortarboard-fill"></i> Étudiant
+                                </span>
+                            {% else %}
+                                <span class="badge bg-light text-muted border">{{ role }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td class="text-end">
+                        <span class="badge badge-soft-success">
+                            <i class="bi bi-check-circle-fill"></i> Actif
+                        </span>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" class="text-center py-4 text-muted">Aucun utilisateur.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
