@@ -1,7 +1,3 @@
-
-# Ignore .env.local (local secrets)
-.env.local
-
 # Ignore IDE settings
 .idea/
 *.swp
@@ -9,3 +5,4 @@
 
 # Ignore debug toolbar
 web/.css/debu*
+.angents/
