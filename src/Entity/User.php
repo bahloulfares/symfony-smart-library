@@ -20,6 +20,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 180)]
     private ?string $email = null;
 
+    #[ORM\Column(length: 100, options: ['default' => ''])]
+    private ?string $nom = '';
+
     /**
      * @var list<string> The user roles
      */
@@ -98,7 +101,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getNom(): ?string
     {
+        if ($this->nom !== null && $this->nom !== '') {
+            return $this->nom;
+        }
+
         return explode('@', $this->email ?? '')[0] ?? null;
+    }
+
+    public function setNom(string $nom): static
+    {
+        $this->nom = $nom;
+
+        return $this;
     }
 
     public function getPrenom(): ?string

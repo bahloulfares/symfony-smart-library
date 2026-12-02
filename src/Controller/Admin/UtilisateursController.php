@@ -41,6 +41,12 @@ class UtilisateursController extends AbstractController
         EntityManagerInterface $em,
     ): Response {
         $form = $this->createFormBuilder()
+            ->add('nom', TextType::class, [
+                'label' => 'Nom',
+                'constraints' => [
+                    new Assert\NotBlank(message: 'Le nom est obligatoire.'),
+                ],
+            ])
             ->add('email', EmailType::class, [
                 'label' => 'Adresse email',
                 'constraints' => [
@@ -81,6 +87,7 @@ class UtilisateursController extends AbstractController
             } else {
                 $user = new User();
                 $user->setEmail($email);
+                $user->setNom(trim((string) $form->get('nom')->getData()));
                 $user->setRoles(['ROLE_ETUDIANT']);
                 $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
 

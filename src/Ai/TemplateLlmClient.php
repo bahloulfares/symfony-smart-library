@@ -34,7 +34,7 @@ final class TemplateLlmClient implements LlmClientInterface
             "Si vous avez déjà effectué le retour, merci de nous en informer.\n\n" .
             "Cordialement,\n" .
             "L'équipe de la bibliothèque — ISET Sfax",
-            $etudiant?->getEmail() ?? 'étudiant',
+            $etudiant?->getNom() ?: 'étudiant',
             $livre?->getTitre() ?? 'ouvrage emprunté',
             $emprunt->getDateEmprunt()?->format('d/m/Y') ?? '—',
             $emprunt->getDateRetourPrevue()?->format('d/m/Y') ?? '—',

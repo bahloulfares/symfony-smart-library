@@ -21,8 +21,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  * Commande de TEST : ajoute un NOUVEL étudiant + un emprunt EN_COURS en retard,
  * sur la base EXISTANTE, SANS rien vider (n'appelle pas app:demo:load).
  *
- *   php bin/console app:ajouter-etudiant-en-retard bahloulfares36@gmail.com
- *   php bin/console app:ajouter-etudiant-en-retard mon@mail.tn secret123 --jours=7 --livre=1
+ *   symfony console app:ajouter-etudiant-en-retard bahloulfares36@gmail.com
+ *   symfony console app:ajouter-etudiant-en-retard mon@mail.tn secret123 --nom="Bahloul Fares" --jours=7 --livre=1
  */
 #[AsCommand(
     name: 'app:ajouter-etudiant-en-retard',
@@ -43,6 +43,7 @@ final class AjouterEtudiantEnRetardCommand extends Command
             ->addArgument('email', InputArgument::OPTIONAL, 'Email du nouvel étudiant')
             ->addArgument('password', InputArgument::OPTIONAL, 'Mot de passe (haché)', 'secret123')
             ->addOption('email', null, InputOption::VALUE_OPTIONAL, 'Email du nouvel étudiant (option nommée, alternative à l\'argument)')
+            ->addOption('nom', null, InputOption::VALUE_OPTIONAL, 'Nom du nouvel étudiant')
             ->addOption('jours', null, InputOption::VALUE_OPTIONAL, 'Jours de retard', '5')
             ->addOption('livre', null, InputOption::VALUE_OPTIONAL, 'Id du livre (défaut : premier du catalogue)');
     }
@@ -67,6 +68,10 @@ final class AjouterEtudiantEnRetardCommand extends Command
         }
 
         $password = (string) $input->getArgument('password');
+        $nom = trim((string) ($input->getOption('nom') ?? ''));
+        if ($nom === '') {
+            $nom = explode('@', $email)[0];
+        }
         $joursRetard = max(1, (int) $input->getOption('jours'));
 
         // 1) Nouvel étudiant (jamais d'effacement ; email unique).
@@ -78,6 +83,7 @@ final class AjouterEtudiantEnRetardCommand extends Command
 
         $etudiant = new User();
         $etudiant->setEmail($email);
+        $etudiant->setNom($nom);
         $etudiant->setRoles(['ROLE_ETUDIANT']);                 // + ROLE_USER automatique
         $etudiant->setPassword($this->passwordHasher->hashPassword($etudiant, $password)); // jamais en clair
         $this->em->persist($etudiant);

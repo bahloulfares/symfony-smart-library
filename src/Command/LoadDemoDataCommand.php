@@ -225,6 +225,7 @@ final class LoadDemoDataCommand extends Command
 
         $agent = new User();
         $agent->setEmail('agent@biblio.tn');
+        $agent->setNom('Agent Bibliothèque');
         $agent->setRoles(['ROLE_AGENT']);
         $agent->setPassword($this->passwordHasher->hashPassword($agent, 'secret123'));
         $this->em->persist($agent);
@@ -233,6 +234,7 @@ final class LoadDemoDataCommand extends Command
         for ($i = 1; $i <= 5; $i++) {
             $etudiant = new User();
             $etudiant->setEmail(sprintf('etudiant%d@biblio.tn', $i));
+            $etudiant->setNom(sprintf('Étudiant %d', $i));
             $etudiant->setRoles(['ROLE_ETUDIANT']);
             $etudiant->setPassword($this->passwordHasher->hashPassword($etudiant, 'secret123'));
             $this->em->persist($etudiant);
