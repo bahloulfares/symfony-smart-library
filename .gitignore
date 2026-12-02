@@ -19,11 +19,7 @@ web/.css/debu*
 # … mais les scripts d'insertion jetables ne sont pas versionnés :
 scripts/insert_*.php
 
-# Ignore composer files (déjà dans vendor/)
-composer.lock
-
-# Ignore symfony lock file
-symfony.lock
+# composer.lock et symfony.lock sont versionnés (installation reproductible pour un clone)
 
 # Ignore les fichiers de configuration temporaires
 config/packages/doctrine_migrations.yaml
