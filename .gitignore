@@ -21,6 +21,4 @@ scripts/insert_*.php
 
 # composer.lock et symfony.lock sont versionnés (installation reproductible pour un clone)
 
-# Ignore les fichiers de configuration temporaires
-config/packages/doctrine_migrations.yaml
-config/packages/property_info.yaml
+# config/packages/doctrine_migrations.yaml et property_info.yaml sont versionnés (nécessaires au clone)
