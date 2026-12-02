@@ -15,11 +15,9 @@ vendor/
 # Ignore debug toolbar
 web/.css/debu*
 
-# Ignore scripts directory
-scripts/
-
-# Ignore AI tool directory
-src/Ai/
+# (scripts/ et src/Ai/ NE SONT PLUS ignorés : code applicatif + vérification nécessaires au clone)
+# … mais les scripts d'insertion jetables ne sont pas versionnés :
+scripts/insert_*.php
 
 # Ignore composer files (déjà dans vendor/)
 composer.lock
