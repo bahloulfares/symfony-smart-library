@@ -29,7 +29,7 @@ services:
             $endpoint: '%env(OLLAMA_HOST_URL)%/api/chat'
             $model: '%env(AI_MODEL)%'
 
-    App\Ai\LlmClientInterface: '@App\Ai\TemplateLlmClient'
+    App\Ai\LlmClientInterface: '@App\Ai\SymfonyAiRelanceLlmClient'
 
     # Client optionnel adossé à un agent NATIF symfony/ai-bundle (symfony/ai-agent).
     # Outils en lecture seule (#[AsTool]) ; repli automatique sur TemplateLlmClient.
@@ -38,7 +38,8 @@ services:
         arguments:
             $agent: '@ai.agent.relance'
 
-    # Envoi hors ligne des relances validées (fichiers .eml dans var/mail).
+    # Envoi des relances validées : fichier .eml dans var/mail + envoi réel si MAILER_DSN configuré.
     App\Service\RelanceMailer:
         arguments:
             $projectDir: '%kernel.project_dir%'
+            $fromAddress: '%env(MAILER_FROM)%'

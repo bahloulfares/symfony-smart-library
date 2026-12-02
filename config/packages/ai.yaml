@@ -1,7 +1,7 @@
 ai:
     platform:
         ollama:
-            endpoint: '%env(OLLAMA_HOST_URL)%/api/chat'
+            endpoint: '%env(OLLAMA_HOST_URL)%'
 
     # Agent NATIF symfony/ai-bundle (Symfony\AI\Agent\AgentInterface).
     # Utilisé par App\Ai\SymfonyAiRelanceLlmClient (optionnel ; repli TemplateLlmClient).

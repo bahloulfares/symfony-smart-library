@@ -5,18 +5,29 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\RelanceBrouillon;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 
 /**
- * Envoi « hors ligne » des relances validées.
+ * Envoi des relances validées.
  *
- * Chaque message est écrit dans var/mail sous forme de fichier .eml : aucun
- * serveur SMTP ni clé API n'est nécessaire pour la démonstration. Remplacer
- * cette classe par un service Symfony Mailer en production.
+ * Deux comportements, TOUJOURS les deux :
+ *  1. écrit un fichier .eml dans var/mail (hors-ligne, traçable) ;
+ *  2. si un Symfony Mailer est disponible, ENVOIE RÉELLEMENT l'e-mail via le
+ *     transport configuré par MAILER_DSN (null://null => aucun envoi ; smtp(s)://...
+ *     => vraie livraison, ex. Gmail). Voir $mailer (optionnel).
+ *
+ * La validation humaine reste obligatoire en amont (contrôleur /admin/relances).
  */
 final class RelanceMailer
 {
-    public function __construct(private readonly string $projectDir)
-    {
+    public function __construct(
+        private readonly string $projectDir,
+        private readonly ?MailerInterface $mailer = null,
+        private readonly string $fromAddress = 'bibliotheque@iset-sfax.tn',
+        private readonly string $fromName = 'Bibliotheque ISET Sfax',
+    ) {
     }
 
     /**
@@ -25,6 +36,8 @@ final class RelanceMailer
     public function envoyer(RelanceBrouillon $brouillon): string
     {
         $destinataire = $brouillon->getEmprunt()?->getEtudiant()?->getEmail() ?? 'inconnu@biblio.tn';
+        $objet = $brouillon->getObjet() ?? '';
+        $corps = $brouillon->getCorps() ?? '';
         $directory = $this->projectDir . '/var/mail';
 
         if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
@@ -38,21 +51,37 @@ final class RelanceMailer
         );
         $path = $directory . '/' . $filename;
 
+        // 1) Copie hors-ligne .eml (toujours écrite).
         $contenu = sprintf(
-            "From: Bibliotheque ISET Sfax <bibliotheque@iset-sfax.tn>\r\n" .
+            "From: %s <%s>\r\n" .
             "To: %s\r\n" .
             "Subject: %s\r\n" .
             "Content-Type: text/plain; charset=UTF-8\r\n" .
             "X-Statut-Relance: %s\r\n" .
             "\r\n%s\r\n",
+            $this->fromName,
+            $this->fromAddress,
             $destinataire,
-            $this->encodeHeader($brouillon->getObjet() ?? ''),
+            $this->encodeHeader($objet),
             $brouillon->getStatut() ?? '',
-            $brouillon->getCorps() ?? '',
+            $corps,
         );
 
         if (file_put_contents($path, $contenu) === false) {
             throw new \RuntimeException('Impossible d\'écrire le message dans var/mail.');
+        }
+
+        // 2) Envoi réel via symfony/mailer si un transport est configuré.
+        //    (null://null => no-op ; smtp(s)://... => livraison, ex. Gmail).
+        //    Une erreur SMTP remonte (le .eml reste écrit ; statut non basculé ENVOYEE).
+        if ($this->mailer !== null) {
+            $email = (new Email())
+                ->from(new Address($this->fromAddress, $this->fromName))
+                ->to($destinataire)
+                ->subject($objet)
+                ->text($corps, 'utf-8');
+
+            $this->mailer->send($email);
         }
 
         return $path;
