@@ -1,5 +1,5 @@
 <?php
-
+//Communique directement avec Ollama, sans passer par l'intégration Symfony AI.
 declare(strict_types=1);
 
 namespace App\Ai;

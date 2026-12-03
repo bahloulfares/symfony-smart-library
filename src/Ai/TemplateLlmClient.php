@@ -1,5 +1,5 @@
 <?php
-
+//Solution de secours : utilise des modèles de texte prédéfinis si le service IA n'est pas disponible.
 declare(strict_types=1);
 
 namespace App\Ai;

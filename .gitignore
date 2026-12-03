@@ -1,8 +1,83 @@
 # Ignore IDE settings
 .idea/
+.vscode/
 *.swp
 *.swo
 
 # Ignore debug toolbar
 web/.css/debu*
-.angents/
+
+.kilo/
+
+# Secrets / local environment (never commit)
+.env
+.env.*
+!.env.example
+!.env.dist
+!.env.local.example
+*.local
+*.local.php
+*.secret
+*.secrets
+secrets.yaml
+secrets.*.yaml
+config/secrets/
+var/secrets/
+
+# Keys, certificates, tokens, credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.truststore
+*.kdbx
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+.ssh/
+.htpasswd
+.htpasswd-*
+*.credentials
+*.credentials.json
+credentials.json
+token.json
+
+# Dependencies / generated artifacts
+/vendor/
+node_modules/
+.npm/
+.yarn/
+.pnp.*
+.symfony/
+.phpunit.result.cache
+.php-cs-fixer.cache
+.php-cs-fixer.cache.php
+.phpstan.cache/
+.phpstan.result.cache
+phpstan-result.json
+infection.log
+/public/build/
+/public/bundles/
+/public/assets/
+
+# scripts/ source is kept; only script outputs are ignored
+scripts/output/
+scripts/*.log
+scripts/*.tmp
+scripts/*.bak
+
+# Symfony runtime data, caches, logs, local databases, generated mails
+/var/
+*.db
+*.sqlite
+*.sqlite3
+*.eml
+
+# Local backups
+*.bak
+*.backup
+*.orig
+*.tmp

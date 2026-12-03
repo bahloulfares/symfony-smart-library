@@ -324,6 +324,87 @@
             margin-bottom: 1.5rem;
         }
 
+        /* Layout with sidebar */
+        .app-shell {
+            display: flex;
+            flex: 1;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .app-sidebar {
+            width: 260px;
+            flex: 0 0 260px;
+            background: #0f172a;
+            color: #cbd5e1;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1.25rem 1rem;
+        }
+
+        .app-sidebar-brand {
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 0.25rem 0.75rem 1rem;
+            display: block;
+        }
+
+        .app-sidebar-heading {
+            color: #94a3b8;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin: 1rem 0.75rem 0.4rem;
+        }
+
+        .app-sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: #cbd5e1 !important;
+            text-decoration: none;
+            padding: 0.55rem 0.75rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.2rem;
+        }
+
+        .app-sidebar-link:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff !important;
+        }
+
+        .app-sidebar-link i {
+            width: 18px;
+            text-align: center;
+        }
+
+        .app-sidebar-sublink {
+            padding-left: 2.25rem;
+            font-size: 0.82rem;
+            color: #94a3b8 !important;
+        }
+
+        .app-shell > main.container {
+            min-width: 0;
+            flex: 1;
+        }
+
+        @media (max-width: 991.98px) {
+            .app-shell {
+                flex-direction: column;
+            }
+
+            .app-sidebar {
+                width: 100%;
+                flex: 0 0 auto;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            }
+        }
+
         /* Footer */
         .app-footer {
             margin-top: auto;
@@ -429,8 +510,88 @@
     </div>
 </nav>
 
-<!-- Main Container -->
-<main class="container my-4 my-md-5 flex-grow-1">
+<!-- Sidebar + Main Container -->
+<div class="app-shell">
+    <nav class="app-sidebar" aria-label="Modules de gestion">
+        <a class="app-sidebar-brand" href="{{ path('app_home') }}">
+            <i class="bi bi-book-half"></i> BiblioSmart
+        </a>
+
+        {% if is_granted('ROLE_AGENT') %}
+            <p class="app-sidebar-heading">Gestion</p>
+
+            <a class="app-sidebar-link" href="{{ path('app_admin_dashboard') }}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+
+            <p class="app-sidebar-heading">Catalogue</p>
+            <a class="app-sidebar-link" href="{{ path('app_admin_livres') }}">
+                <i class="bi bi-journal-bookmark"></i> Livres
+            </a>
+            <a class="app-sidebar-link app-sidebar-sublink" href="{{ path('app_admin_livres_new') }}">
+                <i class="bi bi-plus-lg"></i> Ajouter un livre
+            </a>
+            <a class="app-sidebar-link" href="{{ path('app_admin_auteurs') }}">
+                <i class="bi bi-person"></i> Auteurs
+            </a>
+            <a class="app-sidebar-link app-sidebar-sublink" href="{{ path('app_admin_auteurs_new') }}">
+                <i class="bi bi-plus-lg"></i> Ajouter un auteur
+            </a>
+            <a class="app-sidebar-link" href="{{ path('app_admin_categories') }}">
+                <i class="bi bi-tags"></i> Catégories
+            </a>
+            <a class="app-sidebar-link app-sidebar-sublink" href="{{ path('app_admin_categories_new') }}">
+                <i class="bi bi-plus-lg"></i> Ajouter une catégorie
+            </a>
+            <a class="app-sidebar-link" href="{{ path('app_admin_editeurs') }}">
+                <i class="bi bi-building"></i> Éditeurs
+            </a>
+            <a class="app-sidebar-link app-sidebar-sublink" href="{{ path('app_admin_editeurs_new') }}">
+                <i class="bi bi-plus-lg"></i> Ajouter un éditeur
+            </a>
+
+            <p class="app-sidebar-heading">Bibliothèque</p>
+            <a class="app-sidebar-link" href="{{ path('app_admin_emprunts') }}">
+                <i class="bi bi-arrow-left-right"></i> Emprunts & retours
+            </a>
+            <a class="app-sidebar-link app-sidebar-sublink" href="{{ path('app_admin_emprunts_retard') }}">
+                <i class="bi bi-clock-history"></i> Emprunts en retard
+            </a>
+            <a class="app-sidebar-link" href="{{ path('app_admin_relances') }}">
+                <i class="bi bi-robot"></i> Relances IA
+            </a>
+
+            <p class="app-sidebar-heading">Administration</p>
+            <a class="app-sidebar-link" href="{{ path('app_admin_utilisateurs') }}">
+                <i class="bi bi-people"></i> Utilisateurs
+            </a>
+            <a class="app-sidebar-link app-sidebar-sublink" href="{{ path('app_admin_utilisateurs_new') }}">
+                <i class="bi bi-person-plus"></i> Ajouter un étudiant
+            </a>
+        {% endif %}
+
+        {% if is_granted('ROLE_ETUDIANT') and not is_granted('ROLE_AGENT') %}
+            <p class="app-sidebar-heading">Espace étudiant</p>
+            <a class="app-sidebar-link" href="{{ path('app_etudiant_dashboard') }}">
+                <i class="bi bi-house"></i> Mon espace
+            </a>
+            <a class="app-sidebar-link" href="{{ path('app_etudiant_livres') }}">
+                <i class="bi bi-search"></i> Catalogue livres
+            </a>
+            <a class="app-sidebar-link" href="{{ path('app_etudiant_reservations') }}">
+                <i class="bi bi-bookmark-check"></i> Mes réservations
+            </a>
+        {% endif %}
+
+        {% if not is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+            <p class="app-sidebar-heading">Compte</p>
+            <a class="app-sidebar-link" href="{{ path('app_login') }}">
+                <i class="bi bi-door-open"></i> Connexion
+            </a>
+        {% endif %}
+    </nav>
+
+    <main class="container my-4 my-md-5">
     <!-- Flash Messages with Icons -->
     {% for message in app.flashes('success') %}
         <div class="alert alert-floating alert-success bg-white border-start border-4 border-success text-success">
@@ -457,7 +618,8 @@
     {% endfor %}
 
     {% block body %}{% endblock %}
-</main>
+    </main>
+</div>
 
 <!-- Footer -->
 <footer class="app-footer">
