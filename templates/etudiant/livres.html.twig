@@ -119,9 +119,9 @@
                         <span class="text-muted small">{{ livre.editeur.nom }}</span>
                     </td>
                     <td>
-                        {% if livre.quantite > 0 %}
+                        {% if disponibilites[livre.id]|default(0) > 0 %}
                             <span class="badge badge-soft-success">
-                                <i class="bi bi-check-circle-fill"></i> {{ livre.quantite }} exemplaire(s)
+                                <i class="bi bi-check-circle-fill"></i> {{ disponibilites[livre.id]|default(0) }} exemplaire(s) disponible(s)
                             </span>
                         {% else %}
                             <span class="badge badge-soft-danger">
@@ -131,7 +131,7 @@
                     </td>
                     <td class="text-end">
                         {% if is_granted('ROLE_ETUDIANT') %}
-                            {% if livre.quantite > 0 %}
+                            {% if disponibilites[livre.id]|default(0) > 0 %}
                                 <form method="post" action="{{ path('app_etudiant_reserver', {'id': livre.id}) }}" style="display:inline">
                                     <input type="hidden" name="_token" value="{{ csrf_token('reserver-' ~ livre.id) }}">
                                     <button type="submit" class="btn btn-sm btn-primary-gradient">

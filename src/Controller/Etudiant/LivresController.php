@@ -7,6 +7,7 @@ namespace App\Controller\Etudiant;
 use App\Repository\LivreRepository;
 use App\Repository\CategorieRepository;
 use App\Repository\EditeurRepository;
+use App\Service\ReservationService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,7 +21,8 @@ class LivresController extends AbstractController
         LivreRepository $livreRepo,
         CategorieRepository $categorieRepo,
         EditeurRepository $editeurRepo,
-        Request $request
+        Request $request,
+        ReservationService $reservationService
     ): Response {
         $categorie = $request->query->get('categorie');
         $auteur    = $request->query->get('auteur');
@@ -30,6 +32,11 @@ class LivresController extends AbstractController
         $categories = $categorieRepo->findAll();
         $editeurs   = $editeurRepo->findAll();
 
+        $disponibilites = [];
+        foreach ($livres as $livre) {
+            $disponibilites[$livre->getId()] = $reservationService->calculerDisponibilite($livre);
+        }
+
         return $this->render('etudiant/livres.html.twig', [
             'livres'        => $livres,
             'categories'    => $categories,
@@ -37,6 +44,7 @@ class LivresController extends AbstractController
             'catChoisie'    => $categorie,
             'auteurChoisi'  => $auteur,
             'editeurChoisi' => $editeur,
+            'disponibilites' => $disponibilites,
         ]);
     }
 }

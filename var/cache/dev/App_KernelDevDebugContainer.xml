@@ -547,7 +547,7 @@
     </service>
     <service id="argument_resolver.service" class="Symfony\Component\HttpKernel\Controller\ArgumentResolver\ServiceValueResolver">
       <tag name="Symfony\Component\HttpKernel\Controller\ArgumentResolver\ServiceValueResolver" priority="-50">controller.argument_value_resolver</tag>
-      <argument type="service" id=".service_locator.LAfWax0"/>
+      <argument type="service" id=".service_locator.pwbp6TC"/>
     </service>
     <service id="argument_resolver.default" class="Symfony\Component\HttpKernel\Controller\ArgumentResolver\DefaultValueResolver">
       <tag name="Symfony\Component\HttpKernel\Controller\ArgumentResolver\DefaultValueResolver" priority="-100">controller.argument_value_resolver</tag>
@@ -2216,7 +2216,7 @@
     </service>
     <service id="argument_resolver.not_tagged_controller" class="Symfony\Component\HttpKernel\Controller\ArgumentResolver\NotTaggedControllerValueResolver">
       <tag name="controller.argument_value_resolver" priority="-200"/>
-      <argument type="service" id=".service_locator.LAfWax0"/>
+      <argument type="service" id=".service_locator.pwbp6TC"/>
     </service>
     <service id="routing.resolver" class="Symfony\Component\Config\Loader\LoaderResolver">
       <call method="addLoader">
@@ -5028,15 +5028,15 @@
         <argument>.service_locator.3ze3paf.App\Controller\Admin\UtilisateursController::new()</argument>
         <argument>.service_locator.z0A7H.F</argument>
         <argument>.service_locator.z0A7H.F.App\Controller\Etudiant\DashboardController::index()</argument>
-        <argument>.service_locator.l4vnksb</argument>
-        <argument>.service_locator.l4vnksb.App\Controller\Etudiant\LivresController::index()</argument>
+        <argument>.service_locator.RkVmPGv</argument>
+        <argument>.service_locator.RkVmPGv.App\Controller\Etudiant\LivresController::index()</argument>
         <argument>.service_locator.naWShli</argument>
         <argument>.service_locator.naWShli.App\Controller\Etudiant\ReservationsController::reserver()</argument>
         <argument>.service_locator.i32aGyk</argument>
         <argument>.service_locator.i32aGyk.App\Controller\Etudiant\ReservationsController::annuler()</argument>
         <argument>.service_locator.0MQaTBY</argument>
         <argument>.service_locator.0MQaTBY.App\Controller\SecurityController::login()</argument>
-        <argument>.service_locator.LAfWax0</argument>
+        <argument>.service_locator.pwbp6TC</argument>
         <argument>.service_locator.DwnJMeC</argument>
         <argument>.service_locator.nqEKT7G</argument>
         <argument>.debug.value_resolver.argument_resolver.request</argument>
@@ -10686,19 +10686,20 @@
       <argument type="service" id="service_container"/>
       <factory service=".service_locator.z0A7H.F" method="withContext"/>
     </service>
-    <service id=".service_locator.l4vnksb" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.RkVmPGv" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
       <argument type="collection">
         <argument key="livreRepo" type="service_closure" id="App\Repository\LivreRepository"/>
         <argument key="categorieRepo" type="service_closure" id="App\Repository\CategorieRepository"/>
         <argument key="editeurRepo" type="service_closure" id="App\Repository\EditeurRepository"/>
+        <argument key="reservationService" type="service_closure" id="App\Service\ReservationService"/>
       </argument>
     </service>
-    <service id=".service_locator.l4vnksb.App\Controller\Etudiant\LivresController::index()" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.RkVmPGv.App\Controller\Etudiant\LivresController::index()" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator_context" id="App\Controller\Etudiant\LivresController::index()"/>
       <argument>App\Controller\Etudiant\LivresController::index()</argument>
       <argument type="service" id="service_container"/>
-      <factory service=".service_locator.l4vnksb" method="withContext"/>
+      <factory service=".service_locator.RkVmPGv" method="withContext"/>
     </service>
     <service id=".service_locator.naWShli" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
@@ -10738,7 +10739,7 @@
       <argument type="service" id="service_container"/>
       <factory service=".service_locator.0MQaTBY" method="withContext"/>
     </service>
-    <service id=".service_locator.LAfWax0" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.pwbp6TC" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
       <argument type="collection">
         <argument key="kernel::registerContainerConfiguration" type="service_closure" id=".service_locator.1vYpZ1B.kernel::registerContainerConfiguration()"/>
@@ -10770,7 +10771,7 @@
         <argument key="App\Controller\Admin\UtilisateursController::index" type="service_closure" id=".service_locator.lURhuIT.App\Controller\Admin\UtilisateursController::index()"/>
         <argument key="App\Controller\Admin\UtilisateursController::new" type="service_closure" id=".service_locator.3ze3paf.App\Controller\Admin\UtilisateursController::new()"/>
         <argument key="App\Controller\Etudiant\DashboardController::index" type="service_closure" id=".service_locator.z0A7H.F.App\Controller\Etudiant\DashboardController::index()"/>
-        <argument key="App\Controller\Etudiant\LivresController::index" type="service_closure" id=".service_locator.l4vnksb.App\Controller\Etudiant\LivresController::index()"/>
+        <argument key="App\Controller\Etudiant\LivresController::index" type="service_closure" id=".service_locator.RkVmPGv.App\Controller\Etudiant\LivresController::index()"/>
         <argument key="App\Controller\Etudiant\ReservationsController::reserver" type="service_closure" id=".service_locator.naWShli.App\Controller\Etudiant\ReservationsController::reserver()"/>
         <argument key="App\Controller\Etudiant\ReservationsController::annuler" type="service_closure" id=".service_locator.i32aGyk.App\Controller\Etudiant\ReservationsController::annuler()"/>
         <argument key="App\Controller\SecurityController::login" type="service_closure" id=".service_locator.0MQaTBY.App\Controller\SecurityController::login()"/>
@@ -10801,7 +10802,7 @@
         <argument key="App\Controller\Admin\UtilisateursController:index" type="service_closure" id=".service_locator.lURhuIT.App\Controller\Admin\UtilisateursController::index()"/>
         <argument key="App\Controller\Admin\UtilisateursController:new" type="service_closure" id=".service_locator.3ze3paf.App\Controller\Admin\UtilisateursController::new()"/>
         <argument key="App\Controller\Etudiant\DashboardController:index" type="service_closure" id=".service_locator.z0A7H.F.App\Controller\Etudiant\DashboardController::index()"/>
-        <argument key="App\Controller\Etudiant\LivresController:index" type="service_closure" id=".service_locator.l4vnksb.App\Controller\Etudiant\LivresController::index()"/>
+        <argument key="App\Controller\Etudiant\LivresController:index" type="service_closure" id=".service_locator.RkVmPGv.App\Controller\Etudiant\LivresController::index()"/>
         <argument key="App\Controller\Etudiant\ReservationsController:reserver" type="service_closure" id=".service_locator.naWShli.App\Controller\Etudiant\ReservationsController::reserver()"/>
         <argument key="App\Controller\Etudiant\ReservationsController:annuler" type="service_closure" id=".service_locator.i32aGyk.App\Controller\Etudiant\ReservationsController::annuler()"/>
         <argument key="App\Controller\SecurityController:login" type="service_closure" id=".service_locator.0MQaTBY.App\Controller\SecurityController::login()"/>
@@ -12334,7 +12335,7 @@
     <service id="Symfony\Component\Mime\BodyRendererInterface" alias="twig.mime_body_renderer"/>
     <service id="container.env_var_processors_locator" alias=".service_locator.ryAvHi4" public="true"/>
     <service id="twig.loader.filesystem" alias="twig.loader.native_filesystem"/>
-    <service id="argument_resolver.controller_locator" alias=".service_locator.LAfWax0"/>
+    <service id="argument_resolver.controller_locator" alias=".service_locator.pwbp6TC"/>
     <service id="doctrine.id_generator_locator" alias=".service_locator.W55Po6X"/>
     <service id="twig.loader" alias="twig.loader.native_filesystem"/>
     <service id="Psr\Log\LoggerInterface" alias="logger"/>
@@ -12373,7 +12374,7 @@
     <service id=".service_locator.BKUhCUr" alias=".service_locator.lURhuIT"/>
     <service id=".service_locator.AVpJnHB" alias=".service_locator.3ze3paf"/>
     <service id=".service_locator.0ekWYPZ" alias=".service_locator.z0A7H.F"/>
-    <service id=".service_locator.lciN75f" alias=".service_locator.l4vnksb"/>
+    <service id=".service_locator.emuBejV" alias=".service_locator.RkVmPGv"/>
     <service id=".service_locator.QIBzaJG" alias=".service_locator.naWShli"/>
     <service id=".service_locator.3Dc5Xvo" alias=".service_locator.i32aGyk"/>
     <service id=".service_locator.uBwBrvQ" alias=".service_locator.0MQaTBY"/>

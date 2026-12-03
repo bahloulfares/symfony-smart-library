@@ -305,13 +305,13 @@ class __TwigTemplate_c31530353e8e14f9d2d4e44c535d0d39 extends Template
                     <td>
                         ";
             // line 122
-            if ((CoreExtension::getAttribute($this->env, $this->source, $context["livre"], "quantite", [], "any", false, false, false, 122) > 0)) {
+            if ((((CoreExtension::getAttribute($this->env, $this->source, ($context["disponibilites"] ?? null), CoreExtension::getAttribute($this->env, $this->source, $context["livre"], "id", [], "any", false, false, false, 122), [], "array", true, true, false, 122)) ? (Twig\Extension\CoreExtension::default(CoreExtension::getAttribute($this->env, $this->source, (isset($context["disponibilites"]) || array_key_exists("disponibilites", $context) ? $context["disponibilites"] : (function () { throw new RuntimeError('Variable "disponibilites" does not exist.', 122, $this->source); })()), CoreExtension::getAttribute($this->env, $this->source, $context["livre"], "id", [], "any", false, false, false, 122), [], "array", false, false, false, 122), 0)) : (0)) > 0)) {
                 // line 123
                 yield "                            <span class=\"badge badge-soft-success\">
                                 <i class=\"bi bi-check-circle-fill\"></i> ";
                 // line 124
-                yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["livre"], "quantite", [], "any", false, false, false, 124), "html", null, true);
-                yield " exemplaire(s)
+                yield (string) $this->escaper->escape(((CoreExtension::getAttribute($this->env, $this->source, ($context["disponibilites"] ?? null), CoreExtension::getAttribute($this->env, $this->source, $context["livre"], "id", [], "any", false, false, false, 124), [], "array", true, true, false, 124)) ? (Twig\Extension\CoreExtension::default(CoreExtension::getAttribute($this->env, $this->source, (isset($context["disponibilites"]) || array_key_exists("disponibilites", $context) ? $context["disponibilites"] : (function () { throw new RuntimeError('Variable "disponibilites" does not exist.', 124, $this->source); })()), CoreExtension::getAttribute($this->env, $this->source, $context["livre"], "id", [], "any", false, false, false, 124), [], "array", false, false, false, 124), 0)) : (0)), "html", null, true);
+                yield " exemplaire(s) disponible(s)
                             </span>
                         ";
             } else {
@@ -329,7 +329,7 @@ class __TwigTemplate_c31530353e8e14f9d2d4e44c535d0d39 extends Template
             if ((($tmp = $this->extensions['Symfony\Bridge\Twig\Extension\SecurityExtension']->isGranted("ROLE_ETUDIANT")) && $tmp instanceof Markup ? (string) $tmp : $tmp)) {
                 // line 134
                 yield "                            ";
-                if ((CoreExtension::getAttribute($this->env, $this->source, $context["livre"], "quantite", [], "any", false, false, false, 134) > 0)) {
+                if ((((CoreExtension::getAttribute($this->env, $this->source, ($context["disponibilites"] ?? null), CoreExtension::getAttribute($this->env, $this->source, $context["livre"], "id", [], "any", false, false, false, 134), [], "array", true, true, false, 134)) ? (Twig\Extension\CoreExtension::default(CoreExtension::getAttribute($this->env, $this->source, (isset($context["disponibilites"]) || array_key_exists("disponibilites", $context) ? $context["disponibilites"] : (function () { throw new RuntimeError('Variable "disponibilites" does not exist.', 134, $this->source); })()), CoreExtension::getAttribute($this->env, $this->source, $context["livre"], "id", [], "any", false, false, false, 134), [], "array", false, false, false, 134), 0)) : (0)) > 0)) {
                     // line 135
                     yield "                                <form method=\"post\" action=\"";
                     yield (string) $this->escaper->escape($this->extensions['Symfony\Bridge\Twig\Extension\RoutingExtension']->getPath("app_etudiant_reserver", ["id" => CoreExtension::getAttribute($this->env, $this->source, $context["livre"], "id", [], "any", false, false, false, 135)]), "html", null, true);
@@ -539,9 +539,9 @@ class __TwigTemplate_c31530353e8e14f9d2d4e44c535d0d39 extends Template
                         <span class=\"text-muted small\">{{ livre.editeur.nom }}</span>
                     </td>
                     <td>
-                        {% if livre.quantite > 0 %}
+                        {% if disponibilites[livre.id]|default(0) > 0 %}
                             <span class=\"badge badge-soft-success\">
-                                <i class=\"bi bi-check-circle-fill\"></i> {{ livre.quantite }} exemplaire(s)
+                                <i class=\"bi bi-check-circle-fill\"></i> {{ disponibilites[livre.id]|default(0) }} exemplaire(s) disponible(s)
                             </span>
                         {% else %}
                             <span class=\"badge badge-soft-danger\">
@@ -551,7 +551,7 @@ class __TwigTemplate_c31530353e8e14f9d2d4e44c535d0d39 extends Template
                     </td>
                     <td class=\"text-end\">
                         {% if is_granted(\x27ROLE_ETUDIANT\x27) %}
-                            {% if livre.quantite > 0 %}
+                            {% if disponibilites[livre.id]|default(0) > 0 %}
                                 <form method=\"post\" action=\"{{ path(\x27app_etudiant_reserver\x27, {\x27id\x27: livre.id}) }}\" style=\"display:inline\">
                                     <input type=\"hidden\" name=\"_token\" value=\"{{ csrf_token(\x27reserver-\x27 ~ livre.id) }}\">
                                     <button type=\"submit\" class=\"btn btn-sm btn-primary-gradient\">

@@ -173,7 +173,7 @@ $agent = new RelanceAgent(
 $nb = $agent->analyserLesRetards();
 check('Un brouillon est créé pour l\'emprunt en retard', $nb === 1);
 check('Le brouillon est EN_ATTENTE', $em->getRepository(RelanceBrouillon::class)->findEnAttente()[0]->getStatut() === 'EN_ATTENTE');
-check('La relance n\'est pas recréée immédiatement (anti-spam)', $agent->analyserLesRetards() === 0);
+check('La relance n\'est pas recréée immédiatement ( )', $agent->analyserLesRetards() === 0);
 
 $brouillon = $em->getRepository(RelanceBrouillon::class)->findEnAttente()[0];
 $brouillon->setStatut('VALIDEE')->setValideLe(new DateTimeImmutable())->setValidePar($etudiant);
